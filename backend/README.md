@@ -1,6 +1,6 @@
-# Kampüs Etkinlikleri — Backend REST API (Sprint 9: Tam CRUD, Arama ve Yaklaşan Etkinlikler)
+# Kampüs Etkinlikleri — Backend REST API (Sprint 10: Kayıt, Giriş ve JWT)
 
-Node.js, Express ve Mongoose kullanılarak geliştirilmiş, kampüs etkinliklerini MongoDB veritabanında kalıcı olarak saklayan ve tam CRUD, arama/filtreleme ile yaklaşan etkinlik sorgularını sunan REST API sunucusu.
+Node.js, Express, Mongoose, `bcryptjs` ve `jsonwebtoken` kullanılarak geliştirilmiş; kullanıcı kaydı/girişi, JWT kimlik doğrulama ve etkinlik sahipliği kontrolü sunan REST API sunucusu.
 
 ## Kurulum ve Çalıştırma
 
@@ -10,7 +10,9 @@ Projeyi yerel ortamda çalıştırmak için `backend` klasöründe aşağıdaki 
 cd backend
 npm install
 cp .env.example .env
-npm run seed     # Örnek 6 etkinliği veritabanına yükler (en az 2'si geçmiş tarihli)
+# .env içine uzun ve rastgele bir JWT_SECRET değeri yazın:
+# node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+npm run seed     # Örnek seed kullanıcısı ve 6 etkinliği veritabanına yükler
 npm run dev      # http://localhost:3000 (dosya değişince yeniden başlar)
 ```
 
@@ -22,73 +24,52 @@ npm start        # node src/server.js
 
 ## Ortam Değişkenleri (`.env`)
 
-Sunucu ve veritabanı bağlantı ayarları `.env` dosyasından (`dotenv/config`) okunur. Repoyu klonladıktan sonra `.env.example` dosyasını kopyalayarak `.env` oluşturun ve kendi bağlantı adresinizi tanımlayın:
+Sunucu ve veritabanı bağlantı ayarları `.env` dosyasından (`dotenv/config`) okunur. Repoyu klonladıktan sonra `.env.example` dosyasını kopyalayarak `.env` oluşturun ve değerleri tanımlayın:
 
 ```env
 PORT=3000
 MONGODB_URI=mongodb://127.0.0.1:27017/kampus
+JWT_SECRET=buraya-uzun-rastgele-bir-secret-yazin
+JWT_EXPIRES_IN=1h
 ```
 
 * `PORT`: API sunucusunun dinleyeceği port numarası (varsayılan: `3000`).
 * `MONGODB_URI`: MongoDB yerel veya Atlas bağlantı adresi.
+* `JWT_SECRET`: Token imzalama gizli anahtarı (zorunlu; tanımlı değilse sunucu başlamaz).
+* `JWT_EXPIRES_IN`: Token geçerlilik süresi (ör. `1h`).
 * `.env` ve `node_modules/` klasörü `.gitignore` içindedir ve GitHub'a gönderilmez.
-
-## Health Check Endpoint'i
-
-Sunucunun ayakta olduğunu kontrol etmek için:
-
-* **İstek:** `GET http://localhost:3000/health`
-* **Yanıt (`200 OK`):**
-```json
-{
-  "status": "ok",
-  "time": "2026-11-25T09:30:00.000Z",
-  "student": "2416501012"
-}
-```
 
 ## REST Sözleşmesi
 
-| Method | Endpoint | Amaç | Başarılı | Hata | Durum |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| GET | `/health` | Sunucu sağlık kontrolü | 200 | — | çalışıyor |
-| GET | `/events` | Listeyi getir (`?search=` & `?category=`) | 200 | — | çalışıyor |
-| GET | `/events/upcoming` | Yaklaşan etkinlikler (tarihe göre sıralı) | 200 | — | çalışıyor |
-| GET | `/events/:id` | Tek etkinlik (`_id`) | 200 | 404 | çalışıyor |
-| POST | `/events` | Yeni etkinlik | 201 | 400 | çalışıyor |
-| PATCH | `/events/:id` | Güncelle (güncel kayıt döner) | 200 | 400, 404 | çalışıyor |
-| DELETE | `/events/:id` | Sil (gövde yok) | 204 | 404 | çalışıyor |
+### Sağlık ve Kimlik Doğrulama
 
-* **Tarih Biçimi:** API'de her yerde `"GG-AA-YYYY"` (ör. `"15-10-2026"`), veritabanında gerçek `Date` olarak saklanır.
-* **Geçersiz veya olmayan `_id`:** Her yerde `404` döner.
+| Method | Endpoint | Yetki | Başarılı | Hata |
+| :--- | :--- | :--- | :--- | :--- |
+| GET | `/health` | Açık | 200 | — |
+| POST | `/auth/register` | Açık | 201 | 400, 409 |
+| POST | `/auth/login` | Açık | 200 | 401 |
+| GET | `/auth/me` | Bearer Token | 200 | 401 |
 
-### Status Code'lar
-* `200` tamam
-* `201` oluşturuldu
-* `204` içerik yok (gövde yok)
-* `400` eksik/yanlış veri (`ValidationError`, `CastError`, boş gövde veya korunan alan)
-* `404` bulunamadı (geçersiz veya olmayan `_id`)
-* `500` beklenmeyen sunucu hatası
+### Etkinlikler
+
+| Method | Endpoint | Yetki | Başarılı | Hata |
+| :--- | :--- | :--- | :--- | :--- |
+| GET | `/events` | Açık | 200 | — |
+| GET | `/events/upcoming` | Açık | 200 | — |
+| GET | `/events/:id` | Açık | 200 | 404 |
+| POST | `/events` | Bearer Token | 201 | 400, 401 |
+| PATCH | `/events/:id` | Bearer Token (Sadece sahibi) | 200 | 400, 401, 403, 404 |
+| DELETE | `/events/:id` | Bearer Token (Sadece sahibi) | 204 | 401, 403, 404 |
 
 ### Standart Hata Biçimi
 Bütün hatalar aynı JSON biçiminde döner:
 ```json
 {
   "error": {
-    "message": "Event not found"
+    "message": "Invalid email or password"
   }
 }
 ```
-
-## Testler (Postman & Newman)
-
-Backend açıkken (`npm run seed` ve `npm run dev` sonrası):
-
-```bash
-newman run https://webdersi.vercel.app/test.json
-```
-
-Postman Collection Runner sonuçları `backend/requests/run-results.json` olarak dışa aktarılır.
 
 ## Klasör Yapısı
 
@@ -97,22 +78,24 @@ backend/
   src/
     config/
       database.js
-    utils/
-      date.js
-    models/
-      event-model.js
+    controllers/
+      auth-controller.js
+      event-controller.js
     data/
       seed-events.js
-    seed.js
-    app.js
-    server.js
+    middleware/
+      auth.js
+    models/
+      event-model.js
+      user-model.js
     routes/
+      auth-routes.js
       event-routes.js
-    controllers/
-      event-controller.js
-  requests/
-    kampus-api.json
-    run-results.json
+    utils/
+      date.js
+    app.js
+    seed.js
+    server.js
   .env.example
   .gitignore
   package.json

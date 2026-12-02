@@ -1,425 +1,2061 @@
 {
   "info": {
-    "_postman_id": "b4e8c920-7d1a-4f3b-9e6c-241650101209",
-    "name": "Kampüs API - Sprint 9",
-    "description": "Sprint 9 Tam CRUD (PATCH, DELETE, arama, filtre ve /upcoming) Postman Test Koleksiyonu (18 İstek)",
+    "name": "Sprint 10 — Kapsamlı Test Paketi (46 İstek)",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:3000" },
-    { "key": "firstId", "value": "" },
-    { "key": "createdId", "value": "" }
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "seedEventId",
+      "value": ""
+    },
+    {
+      "key": "emailA",
+      "value": ""
+    },
+    {
+      "key": "emailAUpper",
+      "value": ""
+    },
+    {
+      "key": "emailB",
+      "value": ""
+    },
+    {
+      "key": "userAId",
+      "value": ""
+    },
+    {
+      "key": "userBId",
+      "value": ""
+    },
+    {
+      "key": "tokenA",
+      "value": ""
+    },
+    {
+      "key": "tokenABad",
+      "value": ""
+    },
+    {
+      "key": "tokenB",
+      "value": ""
+    },
+    {
+      "key": "eventAId",
+      "value": ""
+    },
+    {
+      "key": "eventBId",
+      "value": ""
+    },
+    {
+      "key": "loginErrNoUser",
+      "value": ""
+    }
   ],
   "item": [
     {
-      "name": "01 Health",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('200 OK', () => pm.response.to.have.status(200));",
-              "const d = pm.response.json();",
-              "pm.test('status ok', () => pm.expect(d.status).to.eql('ok'));",
-              "pm.test('student var', () => pm.expect(d.student).to.be.a('string').and.not.empty);"
-            ]
-          }
-        }
-      ],
+      "name": "01. GET /health - Sunucu ve öğrenci no kontrolü",
       "request": {
         "method": "GET",
         "header": [],
-        "url": "{{baseUrl}}/health"
-      }
-    },
-    {
-      "name": "02 Etkinlik listesi",
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "health"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "response": [],
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('200 OK', () => pm.response.to.have.status(200));",
-              "const list = pm.response.json();",
-              "pm.test('dizi ve en az 6 kayıt', () => pm.expect(list).to.be.an('array').with.lengthOf.at.least(6));",
-              "pm.test('tarih GG-AA-YYYY', () => pm.expect(list[0].date).to.match(/^\\d{2}-\\d{2}-\\d{4}$/));",
-              "pm.collectionVariables.set('firstId', list[0]._id);"
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('status ok', () => pm.expect(pm.response.json().status).to.eql('ok'));",
+              "pm.test('Doğru öğrenci numarası', () => pm.expect(pm.response.json().student).to.eql('2416501012'));",
+              "pm.test('time ISO string döner', () => pm.expect(pm.response.json().time).to.be.a('string'));"
             ]
           }
         }
-      ],
+      ]
+    },
+    {
+      "name": "02. GET /olmayan-rota - Bilinmeyen rota 404",
       "request": {
         "method": "GET",
         "header": [],
-        "url": "{{baseUrl}}/events"
-      }
-    },
-    {
-      "name": "03 Tek etkinlik",
+        "url": {
+          "raw": "{{baseUrl}}/olmayan-rota",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "olmayan-rota"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "response": [],
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('200 OK', () => pm.response.to.have.status(200));",
-              "const d = pm.response.json();",
-              "pm.test('_id eşleşiyor', () => pm.expect(d._id).to.eql(pm.collectionVariables.get('firstId')));"
+              "pm.test('Status 404', () => pm.response.to.have.status(404));",
+              "pm.test('error.message döner', () => pm.expect(pm.response.json()).to.have.nested.property('error.message'));"
             ]
           }
         }
-      ],
+      ]
+    },
+    {
+      "name": "03. GET /events - Token olmadan tüm etkinlikler",
       "request": {
         "method": "GET",
         "header": [],
-        "url": "{{baseUrl}}/events/{{firstId}}"
-      }
-    },
-    {
-      "name": "04 Olmayan etkinlik (404)",
+        "url": {
+          "raw": "{{baseUrl}}/events",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "events"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "response": [],
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('404 Not Found', () => pm.response.to.have.status(404));",
-              "pm.test('error.message var', () => pm.expect(pm.response.json().error.message).to.be.a('string'));"
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Dizi döner ve boş değildir', () => { const d = pm.response.json(); pm.expect(d).to.be.an('array'); pm.expect(d.length).to.be.above(0); });",
+              "pm.test('İlk etkinlikte owner ve GG-AA-YYYY tarih bulunur', () => { const e = pm.response.json()[0]; pm.expect(e).to.have.property('owner'); pm.expect(e.date).to.match(/^\\d{2}-\\d{2}-\\d{4}$/); pm.collectionVariables.set('seedEventId', e._id); });"
             ]
           }
         }
-      ],
+      ]
+    },
+    {
+      "name": "04. GET /events?category=Seminer - Kategori filtresi",
       "request": {
         "method": "GET",
         "header": [],
-        "url": "{{baseUrl}}/events/yok"
-      }
-    },
-    {
-      "name": "05 Etkinlik oluştur (201)",
+        "url": {
+          "raw": "{{baseUrl}}/events?category=Seminer",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "events"
+          ],
+          "query": [
+            {
+              "key": "category",
+              "value": "Seminer"
+            }
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "response": [],
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('201 Created', () => pm.response.to.have.status(201));",
-              "const d = pm.response.json();",
-              "pm.test('_id var', () => pm.expect(d._id).to.be.a('string'));",
-              "pm.test('tarih 20-12-2026', () => pm.expect(d.date).to.eql('20-12-2026'));",
-              "pm.collectionVariables.set('createdId', d._id);"
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Tüm dönenler Seminer kategorisinde', () => { const d = pm.response.json(); pm.expect(d).to.be.an('array'); d.forEach(e => pm.expect(e.category).to.eql('Seminer')); });"
             ]
           }
         }
-      ],
+      ]
+    },
+    {
+      "name": "05. GET /events?search=Atölye - Arama filtresi",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/events?search=Atölye",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "events"
+          ],
+          "query": [
+            {
+              "key": "search",
+              "value": "Atölye"
+            }
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Arama sonucu dizi döner', () => pm.expect(pm.response.json()).to.be.an('array'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06. GET /events/upcoming - Yaklaşan etkinlikler",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/events/upcoming",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "events",
+            "upcoming"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Dizi döner', () => pm.expect(pm.response.json()).to.be.an('array'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07. GET /events/:id - Geçerli tek etkinlik",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/events/{{seedEventId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "events",
+            "{{seedEventId}}"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Doğru _id ve owner döner', () => { const d = pm.response.json(); pm.expect(d._id).to.eql(pm.collectionVariables.get('seedEventId')); pm.expect(d).to.have.property('owner'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08. GET /events/gecersiz-id - Geçersiz ObjectId 404",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/events/gecersiz-id",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "events",
+            "gecersiz-id"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 404', () => pm.response.to.have.status(404));",
+              "pm.test('error.message döner', () => pm.expect(pm.response.json()).to.have.nested.property('error.message'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09. GET /events/507f1f77bcf86cd799439011 - Olmayan ObjectId 404",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/events/507f1f77bcf86cd799439011",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "events",
+            "507f1f77bcf86cd799439011"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 404', () => pm.response.to.have.status(404));",
+              "pm.test('error.message döner', () => pm.expect(pm.response.json()).to.have.nested.property('error.message'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10. Register - Boş gövde (400)",
       "request": {
         "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/auth/register",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "register"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        },
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"title\": \"Git Atölyesi\",\n  \"category\": \"Atölye\",\n  \"date\": \"20-12-2026\",\n  \"time\": \"14:00\",\n  \"location\": \"Bilgisayar Laboratuvarı 1\",\n  \"capacity\": 30,\n  \"description\": \"Git ve GitHub ile ilk adımlar.\"\n}"
-        },
-        "url": "{{baseUrl}}/events"
-      }
-    },
-    {
-      "name": "06 Eksik veri (400)",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('400 Bad Request', () => pm.response.to.have.status(400));",
-              "pm.test('error.message var', () => pm.expect(pm.response.json().error.message).to.be.a('string'));"
+              "pm.test('Status 400', () => pm.response.to.have.status(400));",
+              "pm.test('error.message döner', () => pm.expect(pm.response.json()).to.have.nested.property('error.message'));"
             ]
           }
         }
-      ],
+      ]
+    },
+    {
+      "name": "11. Register - Eksik name (400)",
       "request": {
         "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/auth/register",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "register"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        },
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"title\": \"Git Atölyesi\"\n}"
-        },
-        "url": "{{baseUrl}}/events"
-      }
-    },
-    {
-      "name": "07 Yanlış tarih biçimi (400)",
+          "raw": "{\n  \"email\": \"noname@ornek.com\",\n  \"password\": \"gizli123\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('400 Bad Request', () => pm.response.to.have.status(400));",
-              "pm.test('error.message var', () => pm.expect(pm.response.json().error.message).to.be.a('string'));"
+              "pm.test('Status 400', () => pm.response.to.have.status(400));",
+              "pm.test('error.message döner', () => pm.expect(pm.response.json()).to.have.nested.property('error.message'));"
             ]
           }
         }
-      ],
+      ]
+    },
+    {
+      "name": "12. Register - Eksik email (400)",
       "request": {
         "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/auth/register",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "register"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        },
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"title\": \"Yanlış Tarih Testi\",\n  \"category\": \"Seminer\",\n  \"date\": \"2026-12-20\"\n}"
-        },
-        "url": "{{baseUrl}}/events"
-      }
-    },
-    {
-      "name": "08 Güncelle (200)",
+          "raw": "{\n  \"name\": \"NoEmail\",\n  \"password\": \"gizli123\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('200 OK', () => pm.response.to.have.status(200));",
-              "const d = pm.response.json();",
-              "pm.test('capacity güncellendi', () => pm.expect(d.capacity).to.eql(55));",
-              "pm.test('title trim edildi', () => pm.expect(d.title).to.eql('Yeni Başlık'));"
+              "pm.test('Status 400', () => pm.response.to.have.status(400));",
+              "pm.test('error.message döner', () => pm.expect(pm.response.json()).to.have.nested.property('error.message'));"
             ]
           }
         }
-      ],
+      ]
+    },
+    {
+      "name": "13. Register - Eksik password (400)",
       "request": {
-        "method": "PATCH",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/auth/register",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "register"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        },
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"capacity\": 55,\n  \"title\": \" Yeni Başlık \"\n}"
-        },
-        "url": "{{baseUrl}}/events/{{createdId}}"
-      }
-    },
-    {
-      "name": "09 Tarih güncelle (200)",
+          "raw": "{\n  \"name\": \"NoPass\",\n  \"email\": \"nopass@ornek.com\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('200 OK', () => pm.response.to.have.status(200));",
-              "pm.test('tarih güncellendi', () => pm.expect(pm.response.json().date).to.eql('25-12-2026'));"
+              "pm.test('Status 400', () => pm.response.to.have.status(400));",
+              "pm.test('error.message döner', () => pm.expect(pm.response.json()).to.have.nested.property('error.message'));"
             ]
           }
         }
-      ],
+      ]
+    },
+    {
+      "name": "14. Register - 6 karakterden kısa parola (400)",
       "request": {
-        "method": "PATCH",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/auth/register",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "register"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        },
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"date\": \"25-12-2026\"\n}"
-        },
-        "url": "{{baseUrl}}/events/{{createdId}}"
-      }
-    },
-    {
-      "name": "10 Boş body (400)",
+          "raw": "{\n  \"name\": \"Kisa\",\n  \"email\": \"kisa@ornek.com\",\n  \"password\": \"12345\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('400 Bad Request', () => pm.response.to.have.status(400));",
-              "pm.test('Body is empty', () => pm.expect(pm.response.json().error.message).to.eql('Body is empty'));"
+              "pm.test('Status 400', () => pm.response.to.have.status(400));",
+              "pm.test('error.message döner', () => pm.expect(pm.response.json()).to.have.nested.property('error.message'));"
             ]
           }
         }
-      ],
+      ]
+    },
+    {
+      "name": "15. Register - Kullanıcı A kaydı (201, passwordHash ve __v yok)",
       "request": {
-        "method": "PATCH",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/auth/register",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "register"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        },
         "body": {
           "mode": "raw",
-          "raw": "{}"
-        },
-        "url": "{{baseUrl}}/events/{{createdId}}"
-      }
-    },
-    {
-      "name": "11 Geçersiz kategori (400)",
+          "raw": "{\n  \"name\": \"Ali\",\n  \"email\": \"{{emailA}}\",\n  \"password\": \"gizli123\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
       "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const ts = Date.now();",
+              "pm.collectionVariables.set('emailA', `ali_${ts}@ornek.com`);",
+              "pm.collectionVariables.set('emailAUpper', `  ALI_${ts}@ORNEK.COM  `);",
+              "pm.collectionVariables.set('emailB', `veli_${ts}@ornek.com`);"
+            ]
+          }
+        },
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('400 Bad Request', () => pm.response.to.have.status(400));",
-              "pm.test('error.message var', () => pm.expect(pm.response.json().error.message).to.be.a('string'));"
+              "pm.test('Status 201', () => pm.response.to.have.status(201));",
+              "pm.test('_id, name, email döner', () => { const d = pm.response.json(); pm.expect(d).to.have.property('_id'); pm.expect(d.name).to.eql('Ali'); pm.expect(d.email).to.eql(pm.collectionVariables.get('emailA')); pm.collectionVariables.set('userAId', d._id); });",
+              "pm.test('passwordHash yanıtta yok', () => pm.expect(pm.response.json()).to.not.have.property('passwordHash'));",
+              "pm.test('__v yanıtta yok', () => pm.expect(pm.response.json()).to.not.have.property('__v'));"
             ]
           }
         }
-      ],
+      ]
+    },
+    {
+      "name": "16. Register - Aynı e-posta birebir tekrar (409)",
       "request": {
-        "method": "PATCH",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/auth/register",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "register"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        },
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"category\": \"Parti\"\n}"
-        },
-        "url": "{{baseUrl}}/events/{{createdId}}"
-      }
-    },
-    {
-      "name": "12 _id değiştirme (400)",
+          "raw": "{\n  \"name\": \"Ali Tekrar\",\n  \"email\": \"{{emailA}}\",\n  \"password\": \"gizli123\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('400 Bad Request', () => pm.response.to.have.status(400));",
-              "pm.test('_id cannot be changed', () => pm.expect(pm.response.json().error.message).to.include('_id cannot be changed'));"
+              "pm.test('Status 409', () => pm.response.to.have.status(409));",
+              "pm.test('error.message döner', () => pm.expect(pm.response.json()).to.have.nested.property('error.message'));"
             ]
           }
         }
-      ],
+      ]
+    },
+    {
+      "name": "17. Register - Büyük harf ve boşluklu aynı e-posta (409)",
       "request": {
-        "method": "PATCH",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/auth/register",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "register"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        },
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"_id\": \"abc\"\n}"
-        },
-        "url": "{{baseUrl}}/events/{{createdId}}"
-      }
-    },
-    {
-      "name": "13 Olmayan id güncelle (404)",
+          "raw": "{\n  \"name\": \"Ali Buyuk\",\n  \"email\": \"{{emailAUpper}}\",\n  \"password\": \"gizli123\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('404 Not Found', () => pm.response.to.have.status(404));",
-              "pm.test('Event not found', () => pm.expect(pm.response.json().error.message).to.eql('Event not found'));"
+              "pm.test('Büyük/küçük harf duyarsız 409', () => pm.response.to.have.status(409));",
+              "pm.test('error.message döner', () => pm.expect(pm.response.json()).to.have.nested.property('error.message'));"
             ]
           }
         }
-      ],
+      ]
+    },
+    {
+      "name": "18. Register - Kullanıcı B kaydı (201)",
       "request": {
-        "method": "PATCH",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/auth/register",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "register"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        },
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"capacity\": 10\n}"
-        },
-        "url": "{{baseUrl}}/events/yok"
-      }
-    },
-    {
-      "name": "14 Arama",
+          "raw": "{\n  \"name\": \"Veli\",\n  \"email\": \"{{emailB}}\",\n  \"password\": \"gizli123\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('200 OK', () => pm.response.to.have.status(200));",
-              "const list = pm.response.json();",
-              "pm.test('sonuç bulundu', () => pm.expect(list).to.be.an('array').with.lengthOf.at.least(1));"
+              "pm.test('Status 201', () => pm.response.to.have.status(201));",
+              "pm.test('passwordHash yanıtta yok', () => { const d = pm.response.json(); pm.expect(d).to.not.have.property('passwordHash'); pm.collectionVariables.set('userBId', d._id); });"
             ]
           }
         }
-      ],
+      ]
+    },
+    {
+      "name": "19. Login - Kayıtsız e-posta (401)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"kayitsiz_999@ornek.com\",\n  \"password\": \"gizli123\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 401', () => pm.response.to.have.status(401));",
+              "pm.test('error.message döner', () => { const m = pm.response.json().error.message; pm.expect(m).to.be.a('string').and.not.be.empty; pm.collectionVariables.set('loginErrNoUser', m); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "20. Login - Yanlış parola (401, kayıtsız e-posta ile aynı mesaj)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{emailA}}\",\n  \"password\": \"yanlis-parola\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 401', () => pm.response.to.have.status(401));",
+              "pm.test('Kayıtsız e-posta ile birebir aynı mesaj', () => pm.expect(pm.response.json().error.message).to.eql(pm.collectionVariables.get('loginErrNoUser')));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "21. Login - Boş gövde (401)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 401', () => pm.response.to.have.status(401));",
+              "pm.test('error.message döner', () => pm.expect(pm.response.json()).to.have.nested.property('error.message'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "22. Login - Kullanıcı A başarılı giriş (200, JWT payload doğrulama)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{emailA}}\",\n  \"password\": \"gizli123\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('token alanı var (accessToken/jwt değil)', () => { const d = pm.response.json(); pm.expect(d).to.have.property('token'); pm.expect(d).to.not.have.property('accessToken'); pm.expect(d).to.not.have.property('jwt'); });",
+              "pm.test('user alanında passwordHash ve __v yok', () => { const u = pm.response.json().user; pm.expect(u._id).to.eql(pm.collectionVariables.get('userAId')); pm.expect(u).to.not.have.property('passwordHash'); pm.expect(u).to.not.have.property('__v'); });",
+              "pm.test('JWT 3 parçalı, sub claim doğru ve parola içermez', () => {",
+              "  const t = pm.response.json().token;",
+              "  const parts = t.split('.');",
+              "  pm.expect(parts.length).to.eql(3);",
+              "  const b64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');",
+              "  const payload = JSON.parse(atob(b64));",
+              "  pm.expect(payload.sub).to.eql(pm.collectionVariables.get('userAId'));",
+              "  pm.expect(payload).to.have.property('exp');",
+              "  pm.expect(payload).to.not.have.property('password');",
+              "  pm.expect(payload).to.not.have.property('passwordHash');",
+              "  pm.collectionVariables.set('tokenA', t);",
+              "  pm.collectionVariables.set('tokenABad', t.slice(0, -1) + (t.endsWith('a') ? 'b' : 'a'));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "23. Login - Büyük harfli e-posta ile giriş (200)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{emailAUpper}}\",\n  \"password\": \"gizli123\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('token döner', () => pm.expect(pm.response.json()).to.have.property('token'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "24. Login - Kullanıcı B başarılı giriş (200)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{emailB}}\",\n  \"password\": \"gizli123\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('token ve user döner, passwordHash yok', () => { const d = pm.response.json(); pm.expect(d).to.have.property('token'); pm.expect(d.user).to.not.have.property('passwordHash'); pm.collectionVariables.set('tokenB', d.token); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "25. GET /auth/me - Token yok (401)",
       "request": {
         "method": "GET",
         "header": [],
-        "url": "{{baseUrl}}/events?search=atölye"
-      }
-    },
-    {
-      "name": "15 Arama + kategori",
+        "url": {
+          "raw": "{{baseUrl}}/auth/me",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "me"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "response": [],
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('200 OK', () => pm.response.to.have.status(200));",
-              "const list = pm.response.json();",
-              "pm.test('tüm sonuçlar Atölye', () => list.forEach(e => pm.expect(e.category).to.eql('Atölye')));"
+              "pm.test('Status 401', () => pm.response.to.have.status(401));",
+              "pm.test('error.message döner', () => pm.expect(pm.response.json()).to.have.nested.property('error.message'));"
             ]
           }
         }
-      ],
+      ]
+    },
+    {
+      "name": "26. GET /auth/me - Bearer öneki yok (401)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "{{tokenA}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/auth/me",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "me"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 401', () => pm.response.to.have.status(401));",
+              "pm.test('error.message döner', () => pm.expect(pm.response.json()).to.have.nested.property('error.message'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "27. GET /auth/me - Boş Bearer başlığı (401)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer "
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/auth/me",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "me"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 401', () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "28. GET /auth/me - Bozuk/değiştirilmiş imza (401)",
       "request": {
         "method": "GET",
         "header": [],
-        "url": "{{baseUrl}}/events?search=atölye&category=Atölye"
-      }
-    },
-    {
-      "name": "16 Yaklaşan etkinlikler",
+        "url": {
+          "raw": "{{baseUrl}}/auth/me",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "me"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenABad}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": [],
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('200 OK', () => pm.response.to.have.status(200));",
-              "const list = pm.response.json();",
-              "pm.test('en az 1 yaklaşan etkinlik var', () => pm.expect(list).to.be.an('array').with.lengthOf.at.least(1));"
+              "pm.test('Status 401', () => pm.response.to.have.status(401));",
+              "pm.test('error.message döner', () => pm.expect(pm.response.json()).to.have.nested.property('error.message'));"
             ]
           }
         }
-      ],
+      ]
+    },
+    {
+      "name": "29. GET /auth/me - Farklı secret ile imzalanmış sahte token (401)",
       "request": {
         "method": "GET",
         "header": [],
-        "url": "{{baseUrl}}/events/upcoming"
-      }
-    },
-    {
-      "name": "17 Sil (204)",
+        "url": {
+          "raw": "{{baseUrl}}/auth/me",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "me"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI1MDdmMWY3N2JjZjg2Y2Q3OTk0MzkwMTEiLCJpYXQiOjE3MDAwMDAwMDAsImV4cCI6NDEwMjQ0NDgwMH0.iYgnM3ygS-TzjKVLa-p5fJ7LyMMDe93DKLIsu0jVQfs",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": [],
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('204 No Content', () => pm.response.to.have.status(204));",
-              "pm.test('gövde boş', () => pm.expect(pm.response.text()).to.eql(''));"
+              "pm.test('Başka secret ile imzalı token 401 döner', () => pm.response.to.have.status(401));",
+              "pm.test('error.message döner', () => pm.expect(pm.response.json()).to.have.nested.property('error.message'));"
             ]
           }
         }
-      ],
+      ]
+    },
+    {
+      "name": "30. GET /auth/me - Süresi dolmuş token (401)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/auth/me",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "me"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI1MDdmMWY3N2JjZjg2Y2Q3OTk0MzkwMTEiLCJpYXQiOjE2MDAwMDAwMDAsImV4cCI6MTYwMDAwMzYwMH0.opXIctc_-CbXrxkrT6tOVEvPtykYEUSC6zC8cTGONt8",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Süresi dolmuş token 401 döner', () => pm.response.to.have.status(401));",
+              "pm.test('error.message döner', () => pm.expect(pm.response.json()).to.have.nested.property('error.message'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "31. GET /auth/me - Geçerli Token A (200)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/auth/me",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "me"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenA}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Ali bilgisi döner', () => { const d = pm.response.json(); pm.expect(d._id).to.eql(pm.collectionVariables.get('userAId')); pm.expect(d.name).to.eql('Ali'); });",
+              "pm.test('passwordHash yanıtta yok', () => pm.expect(pm.response.json()).to.not.have.property('passwordHash'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "32. POST /events - Token yok (401)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/events",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "events"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Yetkisiz Etkinlik\",\n  \"category\": \"Seminer\",\n  \"capacity\": 20,\n  \"date\": \"20-12-2026\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 401', () => pm.response.to.have.status(401));",
+              "pm.test('error.message döner', () => pm.expect(pm.response.json()).to.have.nested.property('error.message'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "33. POST /events - Eksik zorunlu alan (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/events",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "events"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenA}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"AB\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 400', () => pm.response.to.have.status(400));",
+              "pm.test('error.message döner', () => pm.expect(pm.response.json()).to.have.nested.property('error.message'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "34. POST /events - Token A ile oluştur (201, owner A)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/events",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "events"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenA}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Ali Etkinliği\",\n  \"category\": \"Seminer\",\n  \"capacity\": 50,\n  \"date\": \"20-12-2026\",\n  \"time\": \"14:00\",\n  \"location\": \"Konferans Salonu\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 201', () => pm.response.to.have.status(201));",
+              "pm.test('owner Token A kullanıcısıdır', () => { const d = pm.response.json(); pm.expect(d.owner).to.eql(pm.collectionVariables.get('userAId')); pm.collectionVariables.set('eventAId', d._id); });",
+              "pm.test('Tarih GG-AA-YYYY formatında döner', () => pm.expect(pm.response.json().date).to.eql('20-12-2026'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "35. POST /events - Token B + body içinde sahte owner (owner B olmalı)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/events",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "events"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenB}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Sahte Owner Testi\",\n  \"category\": \"Atölye\",\n  \"capacity\": 30,\n  \"date\": \"22-12-2026\",\n  \"owner\": \"{{userAId}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 201', () => pm.response.to.have.status(201));",
+              "pm.test('Body içindeki sahte owner yok sayılır, owner B olur', () => { const d = pm.response.json(); pm.expect(d.owner).to.eql(pm.collectionVariables.get('userBId')); pm.expect(d.owner).to.not.eql(pm.collectionVariables.get('userAId')); pm.collectionVariables.set('eventBId', d._id); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "36. PATCH /events/:id - Token yok (401)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/events/{{eventAId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "events",
+            "{{eventAId}}"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Tokensiz Güncelleme\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 401', () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "37. PATCH /events/507f1f77bcf86cd799439011 - Olmayan etkinlik (404, 403 değil)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/events/507f1f77bcf86cd799439011",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "events",
+            "507f1f77bcf86cd799439011"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenB}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Olmayan Etkinlik\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Olmayan etkinlikte 403 değil 404 döner', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "38. PATCH /events/:id - B, A'nın etkinliğini değiştiremez (403)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/events/{{eventAId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "events",
+            "{{eventAId}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenB}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Yetkisiz Değişiklik\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 403', () => pm.response.to.have.status(403));",
+              "pm.test('error.message döner', () => pm.expect(pm.response.json()).to.have.nested.property('error.message'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "39. PATCH /events/:id - A, owner alanını değiştiremez (400)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/events/{{eventAId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "events",
+            "{{eventAId}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenA}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"owner\": \"{{userBId}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Korunan alan owner değiştirilemez (400)', () => pm.response.to.have.status(400));",
+              "pm.test('error.message döner', () => pm.expect(pm.response.json()).to.have.nested.property('error.message'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "40. PATCH /events/:id - A kendi etkinliğini günceller (200)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/events/{{eventAId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "events",
+            "{{eventAId}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenA}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Ali Güncellenmiş Etkinlik\",\n  \"capacity\": 80\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Başlık ve kapasite güncellendi', () => { const d = pm.response.json(); pm.expect(d.title).to.eql('Ali Güncellenmiş Etkinlik'); pm.expect(d.capacity).to.eql(80); });",
+              "pm.test('owner değişmeden kaldı', () => pm.expect(pm.response.json().owner).to.eql(pm.collectionVariables.get('userAId')));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "41. DELETE /events/:id - Token yok (401)",
       "request": {
         "method": "DELETE",
         "header": [],
-        "url": "{{baseUrl}}/events/{{createdId}}"
-      }
-    },
-    {
-      "name": "18 Tekrar sil (404)",
+        "url": {
+          "raw": "{{baseUrl}}/events/{{eventAId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "events",
+            "{{eventAId}}"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "response": [],
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('404 Not Found', () => pm.response.to.have.status(404));",
-              "pm.test('Event not found', () => pm.expect(pm.response.json().error.message).to.eql('Event not found'));"
+              "pm.test('Status 401', () => pm.response.to.have.status(401));"
             ]
           }
         }
-      ],
+      ]
+    },
+    {
+      "name": "42. DELETE /events/507f1f77bcf86cd799439011 - Olmayan etkinlik (404, 403 değil)",
       "request": {
         "method": "DELETE",
         "header": [],
-        "url": "{{baseUrl}}/events/{{createdId}}"
-      }
+        "url": {
+          "raw": "{{baseUrl}}/events/507f1f77bcf86cd799439011",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "events",
+            "507f1f77bcf86cd799439011"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenB}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Olmayan etkinlikte 403 değil 404 döner', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "43. DELETE /events/:id - B, A'nın etkinliğini silemez (403)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/events/{{eventAId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "events",
+            "{{eventAId}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenB}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 403', () => pm.response.to.have.status(403));",
+              "pm.test('error.message döner', () => pm.expect(pm.response.json()).to.have.nested.property('error.message'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "44. DELETE /events/:id - A kendi etkinliğini siler (204)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/events/{{eventAId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "events",
+            "{{eventAId}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenA}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 204', () => pm.response.to.have.status(204));",
+              "pm.test('Yanıt gövdesi boş', () => pm.expect(pm.response.text()).to.eql(''));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "45. GET /events/:id - Silinen etkinlik artık 404",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/events/{{eventAId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "events",
+            "{{eventAId}}"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Silinen etkinlik 404 döner', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "46. DELETE /events/:id - B kendi test etkinliğini temizler (204)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/events/{{eventBId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "events",
+            "{{eventBId}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenB}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 204', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
     }
   ]
 }
